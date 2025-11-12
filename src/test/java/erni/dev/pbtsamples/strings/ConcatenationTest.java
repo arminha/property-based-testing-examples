@@ -1,12 +1,18 @@
 package erni.dev.pbtsamples.strings;
 
+import net.jqwik.api.AfterFailureMode;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
+import net.jqwik.api.Report;
+import net.jqwik.api.Reporting;
+import net.jqwik.api.constraints.AlphaChars;
+import net.jqwik.api.constraints.Chars;
+import net.jqwik.api.constraints.NumericChars;
 
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConcatenationTest {
 
@@ -25,16 +31,27 @@ class ConcatenationTest {
 
     String concat2(List<String> strings) {
         return String.join("", strings)
-                .replace('我', 'I')
-                .replace('你', 'U');
+                .replace("我", "I")
+                .replace("你", "U");
     }
 
-    @Property
+    //@Report(Reporting.FALSIFIED)
+    @Property(afterFailure = AfterFailureMode.RANDOM_SEED)
     void concatenatedStringContainsEachPart(@ForAll List<String> strings) {
         var result = concat2(strings);
 
         for (String string : strings) {
-            assertTrue(result.contains(string), "Result does not contain " + string);
+            assertThat(result).contains(string);
+        }
+    }
+
+    @Report(Reporting.GENERATED)
+    @Property
+    void concatenatedStringContainsEachPartForAlphaNumericChars(@ForAll List<@AlphaChars @NumericChars @Chars({'.', ' ', ','}) String> strings) {
+        var result = concat2(strings);
+
+        for (String string : strings) {
+            assertThat(result).contains(string);
         }
     }
 }

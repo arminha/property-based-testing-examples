@@ -2,6 +2,8 @@ package erni.dev.pbtsamples.floatlimitations;
 
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
+import net.jqwik.api.Report;
+import net.jqwik.api.Reporting;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -42,6 +44,7 @@ class FloatAdderTest {
         );
     }
 
+    @Report(Reporting.GENERATED)
     @Property
     void invariantHolds(@ForAll float a) {
         float result = add(a, 0);
@@ -49,6 +52,7 @@ class FloatAdderTest {
         assertEquals(a, result);
     }
 
+    @Report(Reporting.FALSIFIED)
     @Property
     void negationSymmetryHolds(@ForAll float a, @ForAll float b) {
         // metamorphic relation
@@ -58,6 +62,7 @@ class FloatAdderTest {
         assertEquals(result1, result2);
     }
 
+    @Report(Reporting.FALSIFIED)
     @Property
     void associativityHolds(@ForAll float a, @ForAll float b) {
         // associativity as a metamorphic relation

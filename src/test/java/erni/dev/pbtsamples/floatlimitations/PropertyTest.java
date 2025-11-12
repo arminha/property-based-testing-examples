@@ -2,6 +2,8 @@ package erni.dev.pbtsamples.floatlimitations;
 
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
+import net.jqwik.api.Report;
+import net.jqwik.api.Reporting;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -41,8 +43,17 @@ class PropertyTest {
         );
     }
 
+    @Report(Reporting.FALSIFIED)
     @Property
     void floatAdditionIsAssociative(@ForAll float a, @ForAll float b, @ForAll float c) {
+        float left = (a + b) + c;
+        float right = a + (b + c);
+
+        assertEquals(left, right);
+    }
+
+    @Property
+    void intAdditionIsAssociative(@ForAll int a, @ForAll int b, @ForAll int c) {
         float left = (a + b) + c;
         float right = a + (b + c);
 
